@@ -1,0 +1,1105 @@
+/*
+ * 9-Box Talent Matrix — global styles.
+ *
+ * Ported verbatim (with light componentization adjustments) from the prototype
+ * at reference/prototype.html. The palette, typography, and visual layout are
+ * deliberate product decisions per the refactor charter — preserve them.
+ *
+ * Strategy: a single global stylesheet rather than CSS Modules. The visual
+ * surface is small enough that splitting per-component would add ceremony
+ * without payoff. Class names mirror the prototype's so the parity check
+ * (open the prototype side-by-side) is straightforward.
+ */
+
+/* -------------------------------------------------------------------------
+ * LEGO Typewell — the entire typography stack.
+ *
+ * Charter amendment 2026-06-05 (full Typewell adoption): replaces both
+ * Fraunces (headings) and Hanken Grotesk (body). Reads as a LEGO Connect
+ * product end-to-end. Subset registered: Regular, Italic, Medium, Bold,
+ * BoldItalic on the standard cut; Condensed Bold for the per-cell name
+ * layer added 2026-06-05.
+ *
+ * Note on licensing: the font files are shipped from public/fonts/. For
+ * the local-only v0 demo this is fine. Hosting the built dist/ on any
+ * shared surface (Phase 2+) needs confirmation that LEGO's font license
+ * permits public distribution of the .otf — open question, not blocking v0.
+ * ------------------------------------------------------------------------- */
+@font-face {
+  font-family: 'LEGO Typewell';
+  src:
+    local('LEGO Typewell Regular'),
+    url('/fonts/LEGOTypewell-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LEGO Typewell';
+  src:
+    local('LEGO Typewell Italic'),
+    url('/fonts/LEGOTypewell-Italic.otf') format('opentype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LEGO Typewell';
+  src:
+    local('LEGO Typewell Medium'),
+    url('/fonts/LEGOTypewell-Medium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LEGO Typewell';
+  src:
+    local('LEGO Typewell Bold'),
+    url('/fonts/LEGOTypewell-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LEGO Typewell';
+  src:
+    local('LEGO Typewell Bold Italic'),
+    url('/fonts/LEGOTypewell-BoldItalic.otf') format('opentype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LEGO Typewell Condensed';
+  src:
+    local('LEGO Typewell Condensed Bold'),
+    url('/fonts/LEGOTypewellCondensed-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* -------------------------------------------------------------------------
+ * LEGO Connect / Enterprise design-system tokens (subset).
+ *
+ * NOTE: These are hardcoded RGB values copied from the design-system
+ * reference screenshots, not imported from the live `@lego/connect-theme-*`
+ * package. When package access is available, replace these definitions with
+ * an import of the package's CSS (or use its `--ds-color-*` variables
+ * directly) and remove this block. Names mirror the design-system token
+ * names so the swap is mechanical.
+ * ------------------------------------------------------------------------- */
+:root {
+  /* support-negative — used here for over-budget state */
+  --ds-color-support-negative-default: rgb(221, 0, 0);
+  --ds-color-support-negative-inverse: rgb(252, 232, 233);
+  --ds-color-support-negative-muted: rgb(255, 85, 79);
+
+  /* support-positive — used here for healthy under-budget state */
+  --ds-color-support-positive-default: rgb(0, 132, 57);
+  --ds-color-support-positive-inverse: rgb(219, 241, 218);
+  --ds-color-support-positive-muted: rgb(95, 196, 115);
+
+  /* support-warning — used here for the at-zero "right at budget" state */
+  --ds-color-support-warning-default: rgb(246, 130, 38);
+  --ds-color-support-warning-inverse: rgb(254, 235, 220);
+  --ds-color-support-warning-muted: rgb(252, 172, 109);
+}
+
+/* -------------------------------------------------------------------------
+ * Product palette — bespoke and intentional.
+ *
+ * The warm paper background, the LEGO Typewell typography stack, and the band
+ * colors are deliberate product decisions per the refactor charter. They do
+ * NOT come from the design system because they carry product meaning the
+ * design system's neutral / state semantics cannot.
+ *
+ * State colors below (--state-*) alias the design-system tokens above so
+ * future swaps (e.g. dark theme, theme rebrand) don't require touching the
+ * components that consume them.
+ * ------------------------------------------------------------------------- */
+:root {
+  --paper: #f4efe6;
+  --ink: #26211c;
+  --ink-soft: #6b6157;
+  --line: #ddd3c4;
+  --card: #fbf8f1;
+  --shadow:
+    0 1px 2px rgba(38, 33, 28, 0.06), 0 8px 24px rgba(38, 33, 28, 0.07);
+
+  /* Band palette — LEGO Connect calibration colors (charter amendment
+   * 2026-06-05, light-touch). Aligned to design-system support-* tokens
+   * so bands and state colors share a single visual vocabulary. The warm
+   * paper background remains as a counterweight so the brighter palette
+   * does not read as corporate dashboard. Light-tinted background variants
+   * keep cells legible against the paper background. */
+  --extraordinary: rgb(70, 149, 240);                  /* support-primary-muted (blue) */
+  --extraordinary-bg: rgb(219, 237, 255);              /* support-primary-inverse (pale blue) */
+  --great: rgb(0, 132, 57);                            /* support-positive-default (deep emerald) */
+  --great-bg: rgb(212, 235, 210);                      /* slightly deeper green tint so Great cell reads cleanly distinct from On Target */
+  --meet: rgb(140, 210, 130);                          /* lighter mint — pushed visibly lighter than --great so the two greens are not confused */
+  --meet-bg: rgb(240, 250, 232);                       /* very pale mint, almost off-white-green */
+  --meet-text: rgb(72, 155, 92);                       /* mid-green for label readability on the very pale mint bg */
+  --partial: rgb(246, 130, 38);                        /* support-warning-default (amber) */
+  --partial-bg: rgb(254, 235, 220);                    /* support-warning-inverse (pale amber) */
+  --below: rgb(221, 0, 0);                             /* support-negative-default (red) */
+  --below-bg: rgb(252, 232, 233);                      /* support-negative-inverse (pale red) */
+  --na: #9c948a;                                       /* stone — preserved from prior palette */
+  --na-bg: #ece6db;
+
+  /* State aliases — surface-state semantics for the budget bar and any
+   * future error/success/warning surfaces. Components should reference
+   * these aliases, not the --ds-color-* tokens directly, so a future
+   * design-system version bump only touches the alias targets.
+   *
+   * Note on the negative state: the band palette (charter amendment
+   * 2026-06-05) uses the strong support-negative-default red for Below
+   * Expectations. To keep the band semantics visually distinct from
+   * error states (over-budget, danger buttons), state-negative uses the
+   * MUTED red variant. Two different "bad" with different intensities. */
+  --state-negative: var(--ds-color-support-negative-muted);
+  --state-negative-bg: var(--ds-color-support-negative-inverse);
+  --state-positive: var(--ds-color-support-positive-default);
+  --state-positive-bg: var(--ds-color-support-positive-inverse);
+  --state-warning: var(--ds-color-support-warning-default);
+  --state-warning-bg: var(--ds-color-support-warning-inverse);
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+}
+body {
+  background: var(--paper);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(38, 33, 28, 0.035) 1px,
+    transparent 0
+  );
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: 'LEGO Typewell', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+  padding: 32px 20px 80px;
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+/* --- Header ------------------------------------------------------------- */
+header {
+  margin-bottom: 22px;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+h1 {
+  font-family: 'LEGO Typewell', sans-serif;
+  font-weight: 600;
+  font-size: clamp(28px, 5vw, 44px);
+  margin: 6px 0;
+  letter-spacing: -0.01em;
+}
+.sub {
+  color: var(--ink-soft);
+  max-width: 70ch;
+  font-size: 15px;
+}
+
+/* --- Budget bar --------------------------------------------------------- */
+.budget {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 16px 20px;
+  margin: 22px 0 26px;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  flex-wrap: wrap;
+}
+.budget .nums {
+  display: flex;
+  gap: 26px;
+  flex-wrap: wrap;
+}
+.bnum .v {
+  font-family: 'LEGO Typewell', sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+}
+.bnum .l {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 600;
+  margin-top: 3px;
+}
+.bnum.remaining .v {
+  /* Healthy remaining = positive state */
+  color: var(--state-positive);
+}
+.bnum.remaining.over .v {
+  /* Over budget = negative state (design-system red, not the band-Below brick) */
+  color: var(--state-negative);
+}
+.bar-wrap {
+  flex: 1;
+  min-width: 200px;
+}
+.bar-track {
+  height: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: var(--state-positive);
+  width: 0;
+  transition:
+    width 0.25s ease,
+    background 0.25s;
+}
+.bar-fill.warn {
+  /* Right at budget — system warning amber (was the mustard --meet) */
+  background: var(--state-warning);
+}
+.bar-fill.over {
+  background: var(--state-negative);
+}
+.bar-note {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  margin-top: 6px;
+}
+.over-msg {
+  color: var(--state-negative);
+  font-weight: 600;
+}
+
+/* --- Two-column layout -------------------------------------------------- */
+.cols {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 840px) {
+  .cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Bench panel -------------------------------------------------------- */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 18px;
+}
+.panel h2 {
+  font-family: 'LEGO Typewell', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.panel .hint {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin: 0 0 14px;
+}
+label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+input[type='text'],
+select {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  font: inherit;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+input[type='text']:focus,
+select:focus {
+  outline: none;
+  border-color: var(--meet);
+  box-shadow: 0 0 0 3px rgba(201, 162, 58, 0.18);
+}
+.add-btn {
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.add-btn:hover {
+  filter: brightness(1.12);
+}
+
+.roster {
+  margin-top: 16px;
+  border-top: 1px dashed var(--line);
+  padding-top: 14px;
+  min-height: 80px;
+  border-radius: 8px;
+  transition: 0.15s;
+}
+.roster.drag-over {
+  background: rgba(38, 33, 28, 0.05);
+  outline: 2px dashed var(--ink-soft);
+  outline-offset: 3px;
+}
+.roster-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+.r-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  cursor: grab;
+  transition: 0.12s;
+}
+.r-item.na {
+  opacity: 0.7;
+  border-style: dashed;
+}
+.r-item:hover {
+  transform: translateX(2px);
+  box-shadow: 0 2px 8px rgba(38, 33, 28, 0.1);
+}
+.r-item:active {
+  cursor: grabbing;
+}
+.r-main {
+  flex: 1;
+  min-width: 0;
+}
+.r-name {
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.r-meta {
+  font-size: 11px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.r-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  max-width: 150px;
+}
+.r-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 99px;
+  letter-spacing: 0.02em;
+  text-align: right;
+  line-height: 1.25;
+}
+.r-badge.unplaced {
+  background: var(--line);
+  color: var(--ink-soft);
+}
+.r-badge.na {
+  background: transparent;
+  border: 1px dashed var(--na);
+  color: var(--na);
+}
+.r-change {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+/* Trend flags — cycle-over-cycle direction. Pulled onto state tokens so
+ * "improved" reads with the same green a SEM sees in any other LEGO
+ * Connect tool, "declined" reads with the same red. The ".chg-same"
+ * stays neutral and uses the existing --line/--ink-soft pairing. */
+.chg-up {
+  background: var(--state-positive-bg);
+  color: var(--state-positive);
+}
+.chg-down {
+  background: var(--state-negative-bg);
+  color: var(--state-negative);
+}
+.chg-same {
+  background: var(--line);
+  color: var(--ink-soft);
+}
+.empty-roster {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  opacity: 0.6;
+  text-align: center;
+  padding: 14px 0;
+}
+
+/* --- Grid --------------------------------------------------------------- */
+.matrix-zone {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+.y-axis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: 'LEGO Typewell', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.cell {
+  /* Stylized as a LEGO brick with a single stud. The cell body is a
+   * rounded rectangle (preserved from the prototype); the stud is a
+   * ::before pseudo-element bumping out the top edge. The stud picks up
+   * each cell's band color via the .b-* modifier, so changing palette
+   * changes the stud automatically. Light-touch on purpose — the cell
+   * still reads as a UI surface first, brand accent second. */
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  min-height: 152px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  transition: 0.18s;
+  margin-top: 10px;                  /* leave room for the stud above the cell */
+}
+.cell::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 22px;
+  width: 30px;
+  height: 12px;
+  border-radius: 6px 6px 4px 4px;
+  background: currentColor;          /* set per-band via .b-* rules below */
+  opacity: 0.75;
+  transition: opacity 0.18s, background 0.18s;
+}
+.cell:hover::before { opacity: 0.9; }
+.cell.drag-over {
+  outline: 2px dashed var(--ink);
+  outline-offset: -4px;
+  filter: brightness(0.98);
+}
+.cell-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+.cell-band {
+  font-family: 'LEGO Typewell', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+  line-height: 1.2;
+}
+/* Per-cell archetype name — the second taxonomy layer (see
+ * src/domain/cellNames.ts). Renders below the band label in the cell head.
+ * Uses the Condensed cut to keep long names ("Inconsistent Performer")
+ * legible inside the cell width. Falls back to the regular Typewell cut
+ * if Condensed can't load, then a system sans. */
+.cell-name {
+  font-family: 'LEGO Typewell Condensed', 'LEGO Typewell', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  line-height: 1.15;
+  margin-top: 3px;
+}
+.cell-tags {
+  white-space: nowrap;
+  text-align: right;
+}
+.cell-coord {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  opacity: 0.6;
+}
+.cell-cost {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  opacity: 0.55;
+  margin-left: 6px;
+}
+.chips {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.chip {
+  background: var(--card);
+  border: 1px solid rgba(38, 33, 28, 0.12);
+  border-left: 4px solid var(--ink);
+  border-radius: 9px;
+  padding: 7px 9px;
+  cursor: grab;
+  box-shadow: 0 1px 2px rgba(38, 33, 28, 0.05);
+  transition: 0.12s;
+  /* Reset color so chips don't pick up the band color set on the parent
+   * cell (which the brick-stud pseudo-element relies on). */
+  color: var(--ink);
+}
+.chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(38, 33, 28, 0.12);
+}
+.chip:active {
+  cursor: grabbing;
+}
+.chip-name {
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.chip-trend {
+  font-size: 11px;
+  font-weight: 700;
+}
+.chip-meta {
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 1px;
+}
+.empty-hint {
+  margin-top: auto;
+  font-size: 11px;
+  color: var(--ink-soft);
+  opacity: 0.45;
+  text-align: center;
+  padding-bottom: 4px;
+}
+
+/* Per-band cell rules.
+ *
+ * Each rule sets `color` on the cell so the brick-stud pseudo-element
+ * (which uses `background: currentColor`) inherits the band color
+ * automatically. The visible body text uses explicit colors (.cell-band,
+ * .cell-name, .cell-coord) so it doesn't accidentally pick up the band
+ * color on text that should stay neutral. */
+.b-extraordinary { background: var(--extraordinary-bg); color: var(--extraordinary); }
+.b-extraordinary .cell-band { color: var(--extraordinary); }
+.b-great { background: var(--great-bg); color: var(--great); }
+.b-great .cell-band { color: var(--great); }
+.b-meet { background: var(--meet-bg); color: var(--meet-text); }
+.b-meet .cell-band { color: var(--meet-text); }
+.b-partial { background: var(--partial-bg); color: var(--partial); }
+.b-partial .cell-band { color: var(--partial); }
+.b-below { background: var(--below-bg); color: var(--below); }
+.b-below .cell-band { color: var(--below); }
+
+.lb-extraordinary {
+  border-left-color: var(--extraordinary);
+}
+.bg-extraordinary {
+  background: var(--extraordinary-bg);
+  color: var(--extraordinary);
+}
+.lb-great {
+  border-left-color: var(--great);
+}
+.bg-great {
+  background: var(--great-bg);
+  color: var(--great);
+}
+.lb-meet {
+  border-left-color: var(--meet);
+}
+.bg-meet {
+  background: var(--meet-bg);
+  color: var(--meet-text);
+}
+.lb-partial {
+  border-left-color: var(--partial);
+}
+.bg-partial {
+  background: var(--partial-bg);
+  color: var(--partial);
+}
+.lb-below {
+  border-left-color: var(--below);
+}
+.bg-below {
+  background: var(--below-bg);
+  color: var(--below);
+}
+
+.t-up {
+  color: var(--state-positive);
+}
+.t-down {
+  color: var(--state-negative);
+}
+.t-same {
+  color: var(--ink-soft);
+}
+
+.x-axis {
+  text-align: center;
+  font-family: 'LEGO Typewell', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin: 14px 0 0 46px;
+  letter-spacing: 0.04em;
+}
+
+/* --- Legend ------------------------------------------------------------- */
+.legend {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+  margin-top: 22px;
+}
+.legend h3 {
+  font-family: 'LEGO Typewell', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+.leg-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+}
+.leg-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 12.5px;
+  flex: 1 1 280px;
+  min-width: 260px;
+}
+.swatch {
+  /* Brick silhouette: a small rounded body with a stud bump on top. The
+   * body uses the swatch's `background`; the stud picks it up via
+   * `currentColor`. The legend visually rhymes with the grid this way. */
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  margin-top: 7px;                   /* leave room for the stud */
+  flex: none;
+  border: 1px solid rgba(38, 33, 28, 0.1);
+  color: inherit;
+}
+.swatch::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 3px;
+  width: 8px;
+  height: 5px;
+  border-radius: 2px 2px 1px 1px;
+  background: currentColor;
+  opacity: 0.85;
+}
+.leg-item b {
+  font-weight: 700;
+  display: block;
+}
+.leg-item span {
+  color: var(--ink-soft);
+}
+/* Each swatch sets `color` as well as `background` so the stud
+ * pseudo-element (which uses `currentColor`) inherits the right tone. */
+.sw-extraordinary { background: var(--extraordinary); color: var(--extraordinary); }
+.sw-great { background: var(--great); color: var(--great); }
+.sw-meet { background: var(--meet); color: var(--meet); }
+.sw-partial { background: var(--partial); color: var(--partial); }
+.sw-below { background: var(--below); color: var(--below); }
+.sw-na {
+  background: transparent;
+  border: 1px dashed var(--na);
+  color: var(--na);
+}
+
+/* --- Summary ----------------------------------------------------------- */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.stat {
+  flex: 1;
+  min-width: 110px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+  border-top: 4px solid var(--ink);
+}
+.stat .num {
+  font-family: 'LEGO Typewell', sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+}
+.stat .lab {
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 4px;
+  font-weight: 600;
+}
+.st-extraordinary {
+  border-top-color: var(--extraordinary);
+}
+.st-extraordinary .num {
+  color: var(--extraordinary);
+}
+.st-great {
+  border-top-color: var(--great);
+}
+.st-great .num {
+  color: var(--great);
+}
+.st-meet {
+  border-top-color: var(--meet);
+}
+.st-meet .num {
+  color: var(--meet-text);
+}
+.st-partial {
+  border-top-color: var(--partial);
+}
+.st-partial .num {
+  color: var(--partial);
+}
+.st-below {
+  border-top-color: var(--below);
+}
+.st-below .num {
+  color: var(--below);
+}
+.st-na {
+  border-top-color: var(--na);
+}
+.st-na .num {
+  color: var(--na);
+}
+
+/* --- Toolbar ----------------------------------------------------------- */
+.toolbar {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+.ghost {
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.15s;
+}
+.ghost:hover {
+  background: var(--paper);
+}
+.ghost.danger {
+  color: var(--state-negative);
+  /* Border tone derived from the same negative state, half-strength. */
+  border-color: color-mix(in srgb, var(--state-negative) 40%, transparent);
+}
+
+/* --- Modal ------------------------------------------------------------- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(38, 33, 28, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+.scrim.show {
+  display: flex;
+}
+.modal {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  max-height: 92vh;
+  overflow: auto;
+}
+.modal h3 {
+  font-family: 'LEGO Typewell', sans-serif;
+  font-size: 20px;
+  margin: 0 0 4px;
+}
+.modal .msub {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin: 0 0 18px;
+}
+.modal .row {
+  margin-bottom: 14px;
+}
+.na-toggle {
+  width: 100%;
+  padding: 9px;
+  border: 1px dashed var(--na);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--na);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.na-toggle.on {
+  background: var(--na);
+  color: #fff;
+  border-style: solid;
+}
+.seg {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.seg.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.seg button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 9px 4px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.15s;
+  border-right: 1px solid var(--line);
+}
+.seg button:last-child {
+  border-right: 0;
+}
+.seg button.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.seg button:hover:not(.on) {
+  background: rgba(38, 33, 28, 0.06);
+}
+.seg-hint {
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 5px;
+  min-height: 14px;
+}
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.modal-actions .left {
+  display: flex;
+  gap: 8px;
+}
+.modal-actions .right {
+  display: flex;
+  gap: 8px;
+}
+
+/* --- Banner ------------------------------------------------------------ */
+/* Two tones share one shape. Lives between the budget bar and the columns
+ * for both the "imported session" info indicator and the import-error
+ * surface. */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.banner-info {
+  background: var(--ds-color-support-positive-inverse);
+  color: var(--state-positive);
+  border: 1px solid color-mix(in srgb, var(--state-positive) 30%, transparent);
+}
+.banner-error {
+  background: var(--ds-color-support-negative-inverse);
+  color: var(--state-negative);
+  border: 1px solid color-mix(in srgb, var(--state-negative) 35%, transparent);
+}
+.banner span { flex: 1; }
+.banner-dismiss {
+  flex: none;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+  padding: 0 4px;
+  opacity: 0.7;
+}
+.banner-dismiss:hover { opacity: 1; }
+
+/* --- SEM filter -------------------------------------------------------- */
+.sem-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.sem-filter label {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.sem-filter select {
+  width: auto;
+  margin: 0;
+  min-width: 220px;
+}
+
+/* --- Per-SEM mini-summary (department session) ------------------------ */
+.dept-breakdown {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+  margin-top: 22px;
+}
+.dept-breakdown h3 {
+  font-family: 'LEGO Typewell', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+.dept-breakdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.dept-breakdown th,
+.dept-breakdown td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.dept-breakdown th {
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.dept-breakdown td.num {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.dept-breakdown tr:last-child td { border-bottom: 0; }
+
+/* --- Footer ------------------------------------------------------------ */
+footer {
+  margin-top: 40px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-soft);
+  opacity: 0.7;
+}

@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS
+.DS_Store
+Thumbs.db
+
+# LEGO Typewell font files — corporate-licensed, do NOT distribute publicly.
+# CSS uses local() fallbacks, so any LEGO machine with the fonts installed
+# system-wide will render correctly. Other machines fall back to system sans.
+# See refactor-charter.md font-license open question.
+public/fonts/*.otf
+public/fonts/*.ttf
+public/fonts/*.woff
+public/fonts/*.woff2
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Test coverage
+coverage/
+
+# TypeScript build info
+*.tsbuildinfo
