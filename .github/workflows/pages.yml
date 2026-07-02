@@ -32,12 +32,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          # Node 22 is the current LTS; Node 20 goes EOL 2026-04.
+          # Both @v5 actions run on the runner's Node 24; this setting
+          # controls the Node version the build itself uses.
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
