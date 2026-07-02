@@ -1,0 +1,445 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9-Box Talent Matrix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4efe6; --ink:#26211c; --ink-soft:#6b6157; --line:#ddd3c4; --card:#fbf8f1;
+    --shadow:0 1px 2px rgba(38,33,28,.06),0 8px 24px rgba(38,33,28,.07);
+    --extraordinary:#1f6f4a; --extraordinary-bg:#e3f0e6;
+    --great:#4f9d6b; --great-bg:#ecf4ec;
+    --meet:#c9a23a; --meet-bg:#f6efd9; --meet-text:#9c7c1f;
+    --partial:#d08a3e; --partial-bg:#f6e8d6;
+    --below:#bd5d44; --below-bg:#f3ddd3;
+    --na:#9c948a; --na-bg:#ece6db;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);background-image:radial-gradient(circle at 1px 1px, rgba(38,33,28,.035) 1px, transparent 0);background-size:22px 22px;color:var(--ink);font-family:'Hanken Grotesk',sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5;padding:32px 20px 80px}
+  .wrap{max-width:1240px;margin:0 auto}
+
+  header{margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(28px,5vw,44px);margin:6px 0;letter-spacing:-.01em}
+  .sub{color:var(--ink-soft);max-width:70ch;font-size:15px}
+
+  .budget{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px 20px;margin:22px 0 26px;display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .budget .nums{display:flex;gap:26px;flex-wrap:wrap}
+  .bnum .v{font-family:'Fraunces',serif;font-size:26px;font-weight:600;line-height:1}
+  .bnum .l{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-top:3px}
+  .bnum.remaining .v{color:var(--extraordinary)}
+  .bnum.remaining.over .v{color:var(--below)}
+  .bar-wrap{flex:1;min-width:200px}
+  .bar-track{height:12px;background:var(--paper);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--extraordinary);width:0;transition:width .25s ease, background .25s}
+  .bar-fill.warn{background:var(--meet)} .bar-fill.over{background:var(--below)}
+  .bar-note{font-size:11.5px;color:var(--ink-soft);margin-top:6px}
+  .over-msg{color:var(--below);font-weight:600}
+
+  .cols{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+  @media(max-width:840px){.cols{grid-template-columns:1fr}}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+  .panel h2{font-family:'Fraunces',serif;font-size:17px;font-weight:600;margin:0 0 4px}
+  .panel .hint{font-size:12px;color:var(--ink-soft);margin:0 0 14px}
+  label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-bottom:5px}
+  input[type=text],select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--paper);font:inherit;color:var(--ink);margin-bottom:10px}
+  input[type=text]:focus,select:focus{outline:none;border-color:var(--meet);box-shadow:0 0 0 3px rgba(201,162,58,.18)}
+  .add-btn{width:100%;padding:10px;border:0;border-radius:9px;background:var(--ink);color:var(--paper);font:inherit;font-weight:600;cursor:pointer;transition:.15s}
+  .add-btn:hover{filter:brightness(1.12)}
+
+  .roster{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px;min-height:80px;border-radius:8px;transition:.15s}
+  .roster.drag-over{background:rgba(38,33,28,.05);outline:2px dashed var(--ink-soft);outline-offset:3px}
+  .roster-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between}
+  .r-item{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;cursor:grab;transition:.12s}
+  .r-item.na{opacity:.7;border-style:dashed}
+  .r-item:hover{transform:translateX(2px);box-shadow:0 2px 8px rgba(38,33,28,.1)}
+  .r-item:active{cursor:grabbing}
+  .r-main{flex:1;min-width:0}
+  .r-name{font-weight:600;font-size:13.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .r-meta{font-size:11px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .r-badges{display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:150px}
+  .r-badge{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;letter-spacing:.02em;text-align:right;line-height:1.25}
+  .r-badge.unplaced{background:var(--line);color:var(--ink-soft)}
+  .r-badge.na{background:transparent;border:1px dashed var(--na);color:var(--na)}
+  .r-change{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap}
+  .chg-up{background:var(--extraordinary-bg);color:var(--extraordinary)}
+  .chg-down{background:var(--below-bg);color:var(--below)}
+  .chg-same{background:var(--line);color:var(--ink-soft)}
+  .empty-roster{font-size:12.5px;color:var(--ink-soft);opacity:.6;text-align:center;padding:14px 0}
+
+  .matrix-zone{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:stretch}
+  .y-axis{display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-family:'Fraunces',serif;font-size:14px;font-weight:600;color:var(--ink-soft);letter-spacing:.04em}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .cell{border-radius:14px;border:1px solid var(--line);min-height:152px;padding:12px;display:flex;flex-direction:column;transition:.18s}
+  .cell.drag-over{outline:2px dashed var(--ink);outline-offset:-4px;filter:brightness(.98)}
+  .cell-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:9px}
+  .cell-band{font-family:'Fraunces',serif;font-size:13px;font-weight:600;flex:1;line-height:1.2}
+  .cell-tags{white-space:nowrap;text-align:right}
+  .cell-coord{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--ink-soft);opacity:.6}
+  .cell-cost{font-size:9.5px;font-weight:700;color:var(--ink-soft);opacity:.55;margin-left:6px}
+  .chips{display:flex;flex-direction:column;gap:7px}
+  .chip{background:var(--card);border:1px solid rgba(38,33,28,.12);border-left:4px solid var(--ink);border-radius:9px;padding:7px 9px;cursor:grab;box-shadow:0 1px 2px rgba(38,33,28,.05);transition:.12s}
+  .chip:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(38,33,28,.12)}
+  .chip:active{cursor:grabbing}
+  .chip-name{font-weight:600;font-size:13.5px;line-height:1.25;display:flex;align-items:center;gap:5px}
+  .chip-trend{font-size:11px;font-weight:700}
+  .chip-meta{font-size:11px;color:var(--ink-soft);margin-top:1px}
+  .empty-hint{margin-top:auto;font-size:11px;color:var(--ink-soft);opacity:.45;text-align:center;padding-bottom:4px}
+
+  .b-extraordinary{background:var(--extraordinary-bg)} .b-extraordinary .cell-band{color:var(--extraordinary)}
+  .b-great{background:var(--great-bg)} .b-great .cell-band{color:var(--great)}
+  .b-meet{background:var(--meet-bg)} .b-meet .cell-band{color:var(--meet-text)}
+  .b-partial{background:var(--partial-bg)} .b-partial .cell-band{color:var(--partial)}
+  .b-below{background:var(--below-bg)} .b-below .cell-band{color:var(--below)}
+  .lb-extraordinary{border-left-color:var(--extraordinary)} .bg-extraordinary{background:var(--extraordinary-bg);color:var(--extraordinary)}
+  .lb-great{border-left-color:var(--great)} .bg-great{background:var(--great-bg);color:var(--great)}
+  .lb-meet{border-left-color:var(--meet)} .bg-meet{background:var(--meet-bg);color:var(--meet-text)}
+  .lb-partial{border-left-color:var(--partial)} .bg-partial{background:var(--partial-bg);color:var(--partial)}
+  .lb-below{border-left-color:var(--below)} .bg-below{background:var(--below-bg);color:var(--below)}
+  .t-up{color:var(--extraordinary)} .t-down{color:var(--below)} .t-same{color:var(--ink-soft)}
+
+  .x-axis{text-align:center;font-family:'Fraunces',serif;font-size:14px;font-weight:600;color:var(--ink-soft);margin:14px 0 0 46px;letter-spacing:.04em}
+
+  .legend{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;margin-top:22px}
+  .legend h3{font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin:0 0 12px}
+  .leg-grid{display:flex;flex-wrap:wrap;gap:12px 26px}
+  .leg-item{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;flex:1 1 280px;min-width:260px}
+  .swatch{width:14px;height:14px;border-radius:4px;margin-top:3px;flex:none;border:1px solid rgba(38,33,28,.1)}
+  .leg-item b{font-weight:700;display:block}
+  .leg-item span{color:var(--ink-soft)}
+  .sw-extraordinary{background:var(--extraordinary)} .sw-great{background:var(--great)} .sw-meet{background:var(--meet)}
+  .sw-partial{background:var(--partial)} .sw-below{background:var(--below)} .sw-na{background:transparent;border:1px dashed var(--na)}
+
+  .summary{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .stat{flex:1;min-width:110px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);border-top:4px solid var(--ink)}
+  .stat .num{font-family:'Fraunces',serif;font-size:26px;font-weight:600;line-height:1}
+  .stat .lab{font-size:11px;color:var(--ink-soft);margin-top:4px;font-weight:600}
+  .st-extraordinary{border-top-color:var(--extraordinary)} .st-extraordinary .num{color:var(--extraordinary)}
+  .st-great{border-top-color:var(--great)} .st-great .num{color:var(--great)}
+  .st-meet{border-top-color:var(--meet)} .st-meet .num{color:var(--meet-text)}
+  .st-partial{border-top-color:var(--partial)} .st-partial .num{color:var(--partial)}
+  .st-below{border-top-color:var(--below)} .st-below .num{color:var(--below)}
+  .st-na{border-top-color:var(--na)} .st-na .num{color:var(--na)}
+
+  .toolbar{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+  .ghost{padding:9px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;font-weight:600;color:var(--ink);cursor:pointer;font-size:13px;transition:.15s}
+  .ghost:hover{background:var(--paper)}
+  .ghost.danger{color:var(--below);border-color:rgba(189,93,68,.4)}
+
+  .scrim{position:fixed;inset:0;background:rgba(38,33,28,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .scrim.show{display:flex}
+  .modal{background:var(--card);border-radius:16px;padding:24px;width:100%;max-width:440px;box-shadow:0 24px 60px rgba(0,0,0,.3);max-height:92vh;overflow:auto}
+  .modal h3{font-family:'Fraunces',serif;font-size:20px;margin:0 0 4px}
+  .modal .msub{font-size:12.5px;color:var(--ink-soft);margin:0 0 18px}
+  .modal .row{margin-bottom:14px}
+  .na-toggle{width:100%;padding:9px;border:1px dashed var(--na);border-radius:9px;background:transparent;color:var(--na);font:inherit;font-weight:600;cursor:pointer;transition:.15s}
+  .na-toggle.on{background:var(--na);color:#fff;border-style:solid}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+  .seg.disabled{opacity:.4;pointer-events:none}
+  .seg button{flex:1;border:0;background:transparent;padding:9px 4px;font:inherit;font-weight:600;color:var(--ink-soft);cursor:pointer;font-size:13px;transition:.15s;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--ink);color:var(--paper)}
+  .seg button:hover:not(.on){background:rgba(38,33,28,.06)}
+  .seg-hint{font-size:11px;color:var(--ink-soft);margin-top:5px;min-height:14px}
+  .modal-actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .modal-actions .left{display:flex;gap:8px} .modal-actions .right{display:flex;gap:8px}
+
+  footer{margin-top:40px;text-align:center;font-size:12px;color:var(--ink-soft);opacity:.7}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Talent Calibration</div>
+    <h1>9-Box Talent Matrix</h1>
+    <p class="sub">Add everyone to the bench, record their classification from last cycle, then drag each person into a quadrant. The cell sets their scores, the new classification is written back with a trend flag, and every placement draws down a shared budget of 4 points per eligible employee.</p>
+  </header>
+
+  <div class="budget">
+    <div class="nums">
+      <div class="bnum"><div class="v" id="b-budget">0</div><div class="l">Budget</div></div>
+      <div class="bnum"><div class="v" id="b-spent">0</div><div class="l">Spent</div></div>
+      <div class="bnum remaining" id="b-rem-wrap"><div class="v" id="b-remaining">0</div><div class="l">Remaining</div></div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-track"><div class="bar-fill" id="bar-fill"></div></div>
+      <div class="bar-note" id="bar-note">4 points per eligible employee. Each placement costs Potential + Performance.</div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="panel">
+      <h2>The bench</h2>
+      <p class="hint">Add the whole team here first.</p>
+      <label>Name</label>
+      <input type="text" id="f-name" placeholder="e.g. James M.">
+      <label>Role</label>
+      <input type="text" id="f-role" placeholder="e.g. Senior Eng. Manager">
+      <label>Classification last cycle</label>
+      <select id="f-last">
+        <option value="">— None recorded —</option>
+        <option value="extraordinary">Extraordinary</option>
+        <option value="great">Great</option>
+        <option value="meet">On Target Performance</option>
+        <option value="partial">Partially Meets Expectations</option>
+        <option value="below">Below Expectations</option>
+        <option value="na">n/a — Not eligible</option>
+      </select>
+      <button class="add-btn" id="addBtn">Add to bench</button>
+
+      <div class="roster" id="roster">
+        <div class="roster-label"><span>Roster</span><span id="roster-count"></span></div>
+        <div id="roster-list"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="matrix-zone">
+        <div class="y-axis">Potential &nbsp;·&nbsp; Readiness for next role &nbsp;→</div>
+        <div class="grid" id="grid"></div>
+      </div>
+      <div class="x-axis">Performance &nbsp;·&nbsp; Contribution on current role &nbsp;→</div>
+
+      <div class="legend">
+        <h3>Rating scale</h3>
+        <div class="leg-grid" id="legend"></div>
+      </div>
+
+      <div class="summary" id="summary"></div>
+
+      <div class="toolbar">
+        <button class="ghost" id="exportBtn">Export CSV</button>
+        <button class="ghost danger" id="clearBtn">Clear all</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Data is saved automatically and persists between sessions.</footer>
+</div>
+
+<div class="scrim" id="scrim">
+  <div class="modal">
+    <h3 id="m-title">Edit member</h3>
+    <p class="msub">Set scores here, or drag the card on the grid.</p>
+    <div class="row"><label>Name</label><input type="text" id="e-name"></div>
+    <div class="row"><label>Role</label><input type="text" id="e-role"></div>
+    <div class="row"><label>Classification last cycle</label>
+      <select id="e-last">
+        <option value="">— None recorded —</option>
+        <option value="extraordinary">Extraordinary</option>
+        <option value="great">Great</option>
+        <option value="meet">On Target Performance</option>
+        <option value="partial">Partially Meets Expectations</option>
+        <option value="below">Below Expectations</option>
+        <option value="na">n/a — Not eligible</option>
+      </select>
+    </div>
+    <div class="row"><label>Eligibility this cycle</label>
+      <button class="na-toggle" id="e-na">Mark as n/a (not eligible)</button>
+    </div>
+    <div class="row">
+      <label>Potential — Readiness for next role</label>
+      <div class="seg" id="e-readiness" data-val=""><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div>
+      <div class="seg-hint" id="ehint-r">Not placed yet</div>
+    </div>
+    <div class="row">
+      <label>Performance — Contribution on current role</label>
+      <div class="seg" id="e-performance" data-val=""><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div>
+      <div class="seg-hint" id="ehint-p">Not placed yet</div>
+    </div>
+    <div class="modal-actions">
+      <div class="left">
+        <button class="ghost danger" id="deleteBtn">Delete</button>
+        <button class="ghost" id="benchBtn">Send to bench</button>
+      </div>
+      <div class="right">
+        <button class="ghost" id="cancelBtn">Cancel</button>
+        <button class="add-btn" style="width:auto;padding:9px 20px" id="saveBtn">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORE_KEY='ninebox-v3';
+const PRIOR_KEYS=['ninebox-v2','ninebox-members-v1'];
+const POINTS_PER_EMPLOYEE=4;
+const R_HINTS={1:'Not yet ready',2:'Developing',3:'Ready now'};
+const P_HINTS={1:'Below expectations',2:'Meets expectations',3:'Exceeds expectations'};
+const BANDS={6:{key:'extraordinary'},5:{key:'great'},4:{key:'meet'},3:{key:'partial'},2:{key:'below'}};
+const BAND_LABEL={extraordinary:'Extraordinary',great:'Great',meet:'On Target Performance',partial:'Partially Meets Expectations',below:'Below Expectations',na:'n/a'};
+const BAND_DESC={extraordinary:'Consistently exceeds expectations',great:'Fully meets & occasionally exceeds expectations',meet:'Fully meets expectations',partial:'Development required to fully meet expectations',below:'Does not meet expectations. Needs significant improvement.',na:'Not eligible'};
+const BAND_RANK={below:1,partial:2,meet:3,great:4,extraordinary:5};
+const bandFor=(r,p)=>BANDS[r+p];
+const isPlaced=m=>!m.na&&m.r!=null&&m.p!=null;
+
+let members=[];
+let editingId=null;
+let modalNa=false;
+
+async function load(){
+  try{const res=await window.storage.get(STORE_KEY);if(res&&res.value){members=normalize(JSON.parse(res.value));render();return;}}catch(e){}
+  for(const k of PRIOR_KEYS){try{const old=await window.storage.get(k);if(old&&old.value){members=normalize(JSON.parse(old.value));save();render();return;}}catch(e){}}
+  members=[];render();
+}
+function normalize(arr){return arr.map(m=>({id:m.id||('m'+Date.now()+Math.random().toString(36).slice(2,6)),name:m.name||'',role:m.role||'',lastBand:m.lastBand??null,na:m.na??false,r:m.r??null,p:m.p??null}));}
+async function save(){try{await window.storage.set(STORE_KEY,JSON.stringify(members));}catch(e){console.error('save failed',e);}}
+
+document.getElementById('addBtn').addEventListener('click',()=>{
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){document.getElementById('f-name').focus();return;}
+  members.push({id:'m'+Date.now()+Math.random().toString(36).slice(2,6),name,role:document.getElementById('f-role').value.trim(),lastBand:document.getElementById('f-last').value||null,na:false,r:null,p:null});
+  document.getElementById('f-name').value='';document.getElementById('f-role').value='';document.getElementById('f-last').value='';
+  save();render();document.getElementById('f-name').focus();
+});
+['f-name','f-role'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('addBtn').click();}));
+
+function place(id,r,p){const m=members.find(x=>x.id===id);if(!m)return;m.na=false;m.r=r;m.p=p;save();render();}
+function unplace(id){const m=members.find(x=>x.id===id);if(!m)return;m.na=false;m.r=null;m.p=null;save();render();}
+
+function trend(m){
+  if(m.na||!isPlaced(m)||!m.lastBand||m.lastBand==='na')return null;
+  const cur=BAND_RANK[bandFor(m.r,m.p).key], prev=BAND_RANK[m.lastBand];
+  if(cur>prev)return{cls:'up',arrow:'↑',txt:'Improved'};
+  if(cur<prev)return{cls:'down',arrow:'↓',txt:'Declined'};
+  return{cls:'same',arrow:'→',txt:'No change'};
+}
+
+function render(){renderGrid();renderRoster();renderLegend();renderSummary();renderBudget();}
+
+function renderGrid(){
+  const grid=document.getElementById('grid');grid.innerHTML='';
+  for(let r=3;r>=1;r--){for(let p=1;p<=3;p++){
+    const band=bandFor(r,p);
+    const cell=document.createElement('div');
+    cell.className='cell b-'+band.key;cell.dataset.r=r;cell.dataset.p=p;
+    cell.title=BAND_LABEL[band.key]+' — '+BAND_DESC[band.key];
+    cell.innerHTML=`<div class="cell-head"><span class="cell-band">${BAND_LABEL[band.key]}</span><span class="cell-tags"><span class="cell-coord">R${r}·P${p}</span><span class="cell-cost">${r+p}p</span></span></div><div class="chips"></div>`;
+    const chips=cell.querySelector('.chips');
+    members.filter(m=>isPlaced(m)&&m.r===r&&m.p===p).forEach(m=>chips.appendChild(makeChip(m,band.key)));
+    if(!members.some(m=>isPlaced(m)&&m.r===r&&m.p===p)){const h=document.createElement('div');h.className='empty-hint';h.textContent='drop here';cell.appendChild(h);}
+    cell.addEventListener('dragover',e=>{e.preventDefault();cell.classList.add('drag-over');});
+    cell.addEventListener('dragleave',()=>cell.classList.remove('drag-over'));
+    cell.addEventListener('drop',e=>{e.preventDefault();cell.classList.remove('drag-over');const id=e.dataTransfer.getData('text/plain');if(id)place(id,+cell.dataset.r,+cell.dataset.p);});
+    grid.appendChild(cell);
+  }}
+}
+function makeChip(m,bandKey){
+  const c=document.createElement('div');c.className='chip lb-'+bandKey;c.draggable=true;
+  const t=trend(m);
+  const trendHtml=t?`<span class="chip-trend t-${t.cls}" title="${t.txt} vs last cycle">${t.arrow}</span>`:'';
+  c.innerHTML=`<div class="chip-name">${esc(m.name)}${trendHtml}</div><div class="chip-meta">${esc(m.role)||'—'}</div>`;
+  c.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',m.id));
+  c.addEventListener('click',()=>openEdit(m.id));
+  return c;
+}
+function renderRoster(){
+  const list=document.getElementById('roster-list');list.innerHTML='';
+  document.getElementById('roster-count').textContent=members.length?members.length+' people':'';
+  if(!members.length){list.innerHTML='<div class="empty-roster">No one on the bench yet.<br>Add your team above.</div>';return;}
+  members.forEach(m=>{
+    const item=document.createElement('div');item.className='r-item'+(m.na?' na':'');item.draggable=true;
+    if(m.lastBand)item.title='Last cycle: '+BAND_LABEL[m.lastBand];
+    let badge;
+    if(m.na)badge='<span class="r-badge na">n/a · Not eligible</span>';
+    else if(isPlaced(m)){const b=bandFor(m.r,m.p);badge=`<span class="r-badge bg-${b.key}">${BAND_LABEL[b.key]} · ${m.r+m.p}p</span>`;}
+    else badge='<span class="r-badge unplaced">Unplaced</span>';
+    const t=trend(m);
+    const chg=t?`<span class="r-change chg-${t.cls}">${t.arrow} ${t.txt}</span>`:'';
+    item.innerHTML=`<div class="r-main"><div class="r-name">${esc(m.name)}</div><div class="r-meta">${esc(m.role)||'—'}</div></div><div class="r-badges">${badge}${chg}</div>`;
+    item.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',m.id));
+    item.addEventListener('click',()=>openEdit(m.id));
+    list.appendChild(item);
+  });
+}
+function renderLegend(){
+  const order=['extraordinary','great','meet','partial','below','na'];
+  document.getElementById('legend').innerHTML=order.map(k=>`<div class="leg-item"><span class="swatch sw-${k}"></span><div><b>${BAND_LABEL[k]}</b><span>${BAND_DESC[k]}</span></div></div>`).join('');
+}
+function renderSummary(){
+  const order=['extraordinary','great','meet','partial','below','na'];
+  const short={extraordinary:'Extraordinary',great:'Great',meet:'On Target',partial:'Partially Meets',below:'Below Exp.',na:'n/a'};
+  const counts={extraordinary:0,great:0,meet:0,partial:0,below:0,na:0};
+  members.forEach(m=>{if(m.na)counts.na++;else if(isPlaced(m))counts[bandFor(m.r,m.p).key]++;});
+  document.getElementById('summary').innerHTML=order.map(k=>`<div class="stat st-${k}"><div class="num">${counts[k]}</div><div class="lab">${short[k]}</div></div>`).join('');
+}
+function renderBudget(){
+  const eligible=members.filter(m=>!m.na).length;
+  const budget=eligible*POINTS_PER_EMPLOYEE;
+  const spent=members.filter(isPlaced).reduce((s,m)=>s+m.r+m.p,0);
+  const remaining=budget-spent;
+  document.getElementById('b-budget').textContent=budget;
+  document.getElementById('b-spent').textContent=spent;
+  document.getElementById('b-remaining').textContent=remaining;
+  document.getElementById('b-rem-wrap').classList.toggle('over',remaining<0);
+  const fill=document.getElementById('bar-fill');
+  fill.style.width=(budget>0?Math.min(100,(spent/budget)*100):0)+'%';
+  fill.classList.toggle('over',remaining<0);fill.classList.toggle('warn',remaining===0&&budget>0);
+  const note=document.getElementById('bar-note');
+  if(remaining<0)note.innerHTML=`<span class="over-msg">Over budget by ${-remaining} point${remaining===-1?'':'s'}.</span> Rebalance placements to get back to zero or above.`;
+  else note.textContent='4 points per eligible employee. Each placement costs Potential + Performance.';
+}
+const esc=t=>(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const rosterEl=document.getElementById('roster');
+rosterEl.addEventListener('dragover',e=>{e.preventDefault();rosterEl.classList.add('drag-over');});
+rosterEl.addEventListener('dragleave',()=>rosterEl.classList.remove('drag-over'));
+rosterEl.addEventListener('drop',e=>{e.preventDefault();rosterEl.classList.remove('drag-over');const id=e.dataTransfer.getData('text/plain');if(id)unplace(id);});
+
+function wireSeg(id,onChange){const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');el.dataset.val=b.dataset.v;if(onChange)onChange(+b.dataset.v);});}
+function setSeg(id,val){const el=document.getElementById(id);el.dataset.val=val??'';el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',val!=null&&x.dataset.v==String(val)));}
+wireSeg('e-readiness',v=>document.getElementById('ehint-r').textContent=R_HINTS[v]);
+wireSeg('e-performance',v=>document.getElementById('ehint-p').textContent=P_HINTS[v]);
+
+function setModalNa(state){
+  modalNa=state;
+  const btn=document.getElementById('e-na');
+  btn.classList.toggle('on',state);
+  btn.textContent=state?'Not eligible (n/a) — click to undo':'Mark as n/a (not eligible)';
+  document.getElementById('e-readiness').classList.toggle('disabled',state);
+  document.getElementById('e-performance').classList.toggle('disabled',state);
+}
+document.getElementById('e-na').addEventListener('click',()=>setModalNa(!modalNa));
+
+function openEdit(id){
+  const m=members.find(x=>x.id===id);if(!m)return;editingId=id;
+  document.getElementById('m-title').textContent=m.name;
+  document.getElementById('e-name').value=m.name;
+  document.getElementById('e-role').value=m.role||'';
+  document.getElementById('e-last').value=m.lastBand||'';
+  setSeg('e-readiness',m.r);setSeg('e-performance',m.p);
+  document.getElementById('ehint-r').textContent=m.r?R_HINTS[m.r]:'Not placed yet';
+  document.getElementById('ehint-p').textContent=m.p?P_HINTS[m.p]:'Not placed yet';
+  setModalNa(!!m.na);
+  document.getElementById('scrim').classList.add('show');
+}
+function closeEdit(){document.getElementById('scrim').classList.remove('show');editingId=null;}
+document.getElementById('cancelBtn').addEventListener('click',closeEdit);
+document.getElementById('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeEdit();});
+document.getElementById('saveBtn').addEventListener('click',()=>{
+  const m=members.find(x=>x.id===editingId);if(!m)return;
+  m.name=document.getElementById('e-name').value.trim()||m.name;
+  m.role=document.getElementById('e-role').value.trim();
+  m.lastBand=document.getElementById('e-last').value||null;
+  if(modalNa){m.na=true;m.r=null;m.p=null;}
+  else{m.na=false;const rv=document.getElementById('e-readiness').dataset.val,pv=document.getElementById('e-performance').dataset.val;if(rv&&pv){m.r=+rv;m.p=+pv;}}
+  save();render();closeEdit();
+});
+document.getElementById('benchBtn').addEventListener('click',()=>{if(editingId)unplace(editingId);closeEdit();});
+document.getElementById('deleteBtn').addEventListener('click',()=>{members=members.filter(x=>x.id!==editingId);save();render();closeEdit();});
+
+document.getElementById('clearBtn').addEventListener('click',()=>{if(members.length&&confirm('Remove everyone, including the bench?')){members=[];save();render();}});
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  if(!members.length){alert('Nothing to export yet.');return;}
+  const rows=[['Name','Role','Last Cycle','Readiness','Performance','Cost','Classification','Change vs Last']];
+  members.forEach(m=>{const t=trend(m);
+    const cls=m.na?'n/a (not eligible)':(isPlaced(m)?BAND_LABEL[bandFor(m.r,m.p).key]:'Unplaced');
+    rows.push([m.name,m.role||'',m.lastBand?BAND_LABEL[m.lastBand]:'',m.na?'':(m.r??''),m.na?'':(m.p??''),isPlaced(m)?m.r+m.p:'',cls,t?t.txt:'']);});
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='nine-box-matrix.csv';a.click();
+});
+
+load();
+</script>

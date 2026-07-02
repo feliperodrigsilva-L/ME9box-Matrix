@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { Member } from '../domain/types.ts'
 import {
   initialRosterState,
   rosterReducer,
@@ -151,7 +152,7 @@ describe('rosterReducer', () => {
   })
 
   it('replaceAll: swaps the whole roster (used by load-from-storage)', () => {
-    const replacement = [
+    const replacement: Member[] = [
       {
         id: 'x',
         name: 'X',
@@ -159,12 +160,12 @@ describe('rosterReducer', () => {
         lastBand: null,
         na: false,
         r: 2,
-        p: 2 as const,
+        p: 2,
       },
     ]
     const s = rosterReducer(initialRosterState, {
       type: 'replaceAll',
-      members: replacement.map((m) => ({ ...m, p: m.p as 1 | 2 | 3 })),
+      members: replacement,
     })
     expect(s.members).toHaveLength(1)
     expect(s.members[0].id).toBe('x')

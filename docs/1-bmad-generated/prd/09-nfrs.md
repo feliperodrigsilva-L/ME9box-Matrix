@@ -1,0 +1,12 @@
+# 7. Non-Functional Requirements
+
+- **NFR-1. Single-user, browser-local.** No backend, no multi-user state, no real-time collaboration. The CSV roundtrip is the cross-SEM contract. **HR data never leaves the user's machine** except via deliberate CSV export.
+- **NFR-2. No persistence (charter amendment 2026-06-10).** Both calibration and department sessions are session-only. Closing the tab discards everything. The CSV export is the only durable artifact the tool produces. The persistence module remains in the codebase (`src/persistence/storage.ts`) but is not imported — kept for archaeological reference if persistence is ever reintroduced.
+- **NFR-3. No authentication.** v0 is a single-user tool. The browser is the auth boundary.
+- **NFR-4. No deploy pipeline.** v0 runs as `npm run dev` for development and `dist/index.html` opened directly from disk for use. Vite's `base: './'` setting makes the build relocatable.
+- **NFR-5. Type-safe and tested.** TypeScript strict mode. Vitest covers domain logic (band math, budget calculation, trend flags, CSV serialize/parse) and persistence-layer migration paths. No E2E tests in v0.
+- **NFR-6. Domain layer has no React dependency.** `src/domain/` is pure functions; React imports only flow inward from components → domain, never the reverse. This keeps the scoring, budget, trend, and CSV logic testable in isolation and portable to any future UI.
+- **NFR-7. Accessibility (basic).** Form inputs have labels. The edit modal uses `role="dialog"` and `aria-modal="true"`. No formal WCAG audit in v0; revisit if the tool moves to a hosted deployment.
+- **NFR-8. Browser support.** Modern browsers with ES2022 support. No IE, no legacy Edge. The drag-and-drop API and the File API are both required; the tool does not degrade gracefully if either is missing.
+- **NFR-9. Performance.** No measurable performance work in v0. The largest realistic department imports (a few hundred rows) render and re-render fast enough that no virtualization is needed. Revisit at the first complaint.
+- **NFR-10. Visual posture (charter amendments 2026-06-05 + 2026-06-10).** LEGO Connect-aligned band palette and state colors. LEGO Typewell typography stack (six font files). Brick-stud accent on grid cells (a small bump on the top edge via a CSS pseudo-element) — the cell remains a rounded rectangle, the stud is the only LEGO-shape reference. Warm paper background preserved as a counterweight to the brighter palette.

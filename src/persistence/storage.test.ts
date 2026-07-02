@@ -118,12 +118,21 @@ describe('saveRoster', () => {
   })
 
   it('does not throw when storage rejects writes (quota, private mode)', () => {
+    // Build a Storage-shaped mock explicitly rather than spreading `s`
+    // (spread doesn't pick up prototype methods, so TS can't verify the
+    // shape). Only `setItem` needs to throw; the other methods delegate.
     const failing: Storage = {
-      ...s,
+      get length() {
+        return s.length
+      },
+      clear: () => s.clear(),
+      getItem: (key: string) => s.getItem(key),
+      key: (i: number) => s.key(i),
+      removeItem: (key: string) => s.removeItem(key),
       setItem: () => {
         throw new Error('QuotaExceededError')
       },
-    } as Storage
+    }
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     expect(() => saveRoster([], failing)).not.toThrow()
     expect(consoleSpy).toHaveBeenCalled()
