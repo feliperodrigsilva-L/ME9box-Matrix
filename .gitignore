@@ -1,7 +1,9 @@
 # Dependencies
 node_modules/
 
-# Build output
+# Build output — ignored on `main`. GitHub Actions builds fresh and
+# deploys to Pages via .github/workflows/pages.yml; committing dist/
+# would produce noise in git history for every change.
 dist/
 dist-ssr/
 

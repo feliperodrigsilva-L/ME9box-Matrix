@@ -1,0 +1,63 @@
+# Build the Vite site on every push to `main` and publish to GitHub Pages.
+#
+# Font posture: LEGO Typewell .otf files are gitignored (see refactor charter
+# Amendment 2026-06-05 and the font-license open question). CI builds without
+# them; the site relies on the `local(...)` CSS fallback in src/styles/global.css
+# for visitors with Typewell system-installed. Non-LEGO visitors see the
+# fallback system sans-serif. This is deliberate — see ADR-0006.
+#
+# To disable Pages entirely: switch Settings → Pages → Source back to "None".
+# To rerun for a stale deploy: use the workflow_dispatch trigger below (the
+# "Run workflow" button on the Actions tab).
+
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Only one Pages deploy can run at a time. Newer runs cancel older ones.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
